@@ -1,0 +1,11 @@
+*
+!addons/
+!addons/sourcemod/
+!addons/sourcemod/scripting/
+!addons/sourcemod/scripting/l4d2_unigamia.sp
+!addons/sourcemod/configs/
+!addons/sourcemod/configs/l4d2_unigamia.cfg
+!README.md
+!CLAUDE.md
+!build.sh
+!.gitignore
