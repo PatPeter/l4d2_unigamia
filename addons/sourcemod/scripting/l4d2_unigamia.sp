@@ -16,7 +16,7 @@
 #include <clientprefs>
 #include <left4dhooks>
 
-#define PLUGIN_VERSION "1.0.0"
+#define PLUGIN_VERSION "1.1.0"
 #define CONFIG_PATH    "configs/l4d2_unigamia.cfg"
 #define LINE_LEN       256
 #define TEAM_INFECTED  3
@@ -321,13 +321,22 @@ void ShowLines(int client, int zclass)
 }
 
 // {cvar:name} -> the cvar's current value, so messages stay in sync with server.cfg.
+// {pct:name}  -> the change from the game's default value, e.g. "+150%" or "-25%".
 void ReplaceCvarTags(char[] buffer, int maxlen)
 {
-	char name[64], tag[80], value[64];
+	ReplaceCvarTagsOf(buffer, maxlen, "cvar", false);
+	ReplaceCvarTagsOf(buffer, maxlen, "pct", true);
+}
+
+void ReplaceCvarTagsOf(char[] buffer, int maxlen, const char[] prefix, bool percent)
+{
+	char open[16], name[64], tag[80], value[64];
+	FormatEx(open, sizeof(open), "{%s:", prefix);
+	int openLen = strlen(open);
 	int start;
-	while ((start = StrContains(buffer, "{cvar:")) != -1)
+	while ((start = StrContains(buffer, open)) != -1)
 	{
-		int nameStart = start + 6;
+		int nameStart = start + openLen;
 		int end = FindCharInString(buffer[nameStart], '}');
 		if (end == -1)
 			break;
@@ -336,18 +345,37 @@ void ReplaceCvarTags(char[] buffer, int maxlen)
 		if (nameLen > sizeof(name))
 			nameLen = sizeof(name);
 		strcopy(name, nameLen, buffer[nameStart]);
-		FormatEx(tag, sizeof(tag), "{cvar:%s}", name);
+		FormatEx(tag, sizeof(tag), "%s%s}", open, name);
 
 		ConVar cv = FindConVar(name);
-		if (cv != null)
-			cv.GetString(value, sizeof(value));
-		else
+		if (cv == null)
 			strcopy(value, sizeof(value), "?");
+		else if (percent)
+			FormatPercentChange(cv, value, sizeof(value));
+		else
+			cv.GetString(value, sizeof(value));
 
 		// A name too long for the buffer won't match; stop instead of looping forever.
 		if (ReplaceString(buffer, maxlen, tag, value) == 0)
 			break;
 	}
+}
+
+// Percent change of a cvar from its default, rounded, always signed. Falls back to the raw
+// value when the default is 0 (no meaningful percentage).
+void FormatPercentChange(ConVar cv, char[] out, int maxlen)
+{
+	char def[64];
+	cv.GetDefault(def, sizeof(def));
+	float defValue = StringToFloat(def);
+	if (defValue == 0.0)
+	{
+		cv.GetString(out, maxlen);
+		return;
+	}
+
+	int pct = RoundToNearest((cv.FloatValue - defValue) / FloatAbs(defValue) * 100.0);
+	FormatEx(out, maxlen, "%s%d%%", pct >= 0 ? "+" : "", pct);
 }
 
 void ReplaceColorTags(char[] buffer, int maxlen)

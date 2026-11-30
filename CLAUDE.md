@@ -29,7 +29,8 @@ server has none, so server-side edits are kept. Then `sm plugins reload l4d2_uni
   `max_shows 0` means always show.
 - **Config** -- KeyValues root `Unigamia` with `settings` (max_shows, delay, tag) and
   `messages/<class>`; every key in a class section is one line, in file order. Placeholders:
-  `{cvar:name}` (live cvar value), `{count}`, and color tags `{default}` `{orange}` `{olive}`
+  `{cvar:name}` (live cvar value), `{pct:name}` (signed % change from the cvar's
+  game default, via `ConVar.GetDefault`), `{count}`, and color tags `{default}` `{orange}` `{olive}`
   `{green}` `{lightgreen}`.
 - **Commands** -- `sm_unigamia_reload`, `sm_unigamia_reset [target]` (ADMFLAG_CONFIG).
 
