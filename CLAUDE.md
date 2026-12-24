@@ -14,7 +14,10 @@ message is shown at most `max_shows` times per player; counts are clientprefs co
 
 `./build.sh` compiles with the server's own `spcomp`/`spcomp64`, writes the `.smx` to
 `addons/sourcemod/plugins/`, and copies it to the server. The config is copied only if the
-server has none, so server-side edits are kept. Then `sm plugins reload l4d2_unigamia`.
+server has none, so server-side edits are kept. Then it sends
+`sm plugins reload l4d2_unigamia` to the `left4dead2` screen session (`--no-reload` skips that).
+Reload only works once the server has loaded the plugin; the first time, run
+`sm plugins load l4d2_unigamia` or change map.
 `./build.sh --no-push` compiles only. There are no tests -- verify in-game.
 
 `.gitignore` is a whitelist (`*` then `!` entries). New tracked files must be added to it.
